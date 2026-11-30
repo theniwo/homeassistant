@@ -10,7 +10,7 @@ This repository contains the Home Assistant configuration for calendar-based wor
 - `automations.yaml` contains the shift, heating, lighting, presence, and device automations.
 - `scripts.yaml` contains reusable scripts, including retrying Shelly TRV commands and Echo announcements.
 - `templates.yaml` contains derived status entities.
-- `dashboards/` contains reviewed Lovelace card fragments. The live dashboard uses Home Assistant storage mode, so these fragments are not loaded automatically.
+- `dashboards/` contains reviewed Lovelace card fragments and `rooms.yaml`, a versioned mirror of the live Rooms view. The live dashboard uses Home Assistant storage mode, so these files are not loaded automatically.
 - [Helper names](docs/helper-names.md) lists the GUI labels and purposes of the helpers.
 
 Credentials, databases, backups, logs, and `.storage` are intentionally excluded from Git. Keep credentials in Home Assistant's local `secrets.yaml`.
@@ -89,7 +89,7 @@ The next-day alarm automation checks the calendar daily at **18:00**, refreshes 
 
 ![Home Assistant dashboard with overrides, tomorrow overview, status, Echo and light controls, sleep and alarm helpers, heating profiles, and shift times](docs/images/home-assistant-dashboard-2026-10.png)
 
-This screenshot shows the live Home view on 2026-10-28. The Echo & Light card contains volume controls, the Bluetooth disconnect selector, connect timing and retry settings. The other cards group overrides, tomorrow's schedule, device status, Sleep Mode and reminders, heating profiles, and shift times. In this capture, the selected Bluetooth plan is `Zum Schlafen`.
+This screenshot shows the live Home view on 2026-10-28. The Echo & Light card contains volume controls, the Bluetooth disconnect selector, connect timing and retry settings. The other cards group overrides, tomorrow's schedule, device status, Sleep Mode and reminders, heating profiles, and shift times. In this capture, the selected Bluetooth plan is `Zum Schlafen`. The separate Rooms view keeps the three thermostat cards together in the top `Heizungen` section and groups room readings below in `Sensoren`; battery readings are at the end of that section. Room labels use `Wohnzimmer`, `Arbeitszimmer`, and `Schlafzimmer` consistently. The live storage-mode view is mirrored in `dashboards/rooms.yaml`.
 
 The DND card shows the global DND requirement and per-device switches. A long press on the GNOME, Snom, or Samsung S25 switch resets that device's policy to `Follow global`; Echo switches remain individually controlled.
 

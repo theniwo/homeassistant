@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30
+
+- 🧹 Reorganized the Rooms dashboard view: all three thermostat cards are at the top; the three consistently named room sensor columns and battery readings are grouped below under `Sensoren`.
+- 🧹 Unified the room labels as `Wohnzimmer`, `Arbeitszimmer`, and `Schlafzimmer`; retained the Volumio media controls in the Arbeitszimmer column.
+- 📝 Added `dashboards/rooms.yaml` as a versioned mirror of the storage-managed live view.
+
 ## 2026-11-25
 
 - 🐛 Moved quiet-hours alarm detection to Alexa next-alarm sensor changes so the S25 is notified before Home Assistant sends the delete command, without depending on Alexa voice-history events.

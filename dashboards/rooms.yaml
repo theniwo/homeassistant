@@ -1,0 +1,123 @@
+type: sections
+max_columns: 1
+path: rooms
+sections:
+- type: grid
+  cards:
+  - type: heading
+    heading: Heizungen
+    heading_style: title
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+    - type: thermostat
+      entity: climate.shellytrv_8cf68118891f
+      name: Wohnzimmer
+    - type: thermostat
+      entity: climate.shellytrv_8cf681e113d0
+      name: Arbeitszimmer
+    - type: thermostat
+      entity: climate.shellytrv_842e14ffcba2
+      name: Schlafzimmer
+- type: grid
+  cards:
+  - type: heading
+    heading: Sensoren
+    heading_style: title
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+    - type: entities
+      title: Wohnzimmer
+      show_header_toggle: false
+      entities:
+      - entity: binary_sensor.shellydw2_07a36f_door
+        name: Fenster
+      - entity: sensor.shellydw2_07a36f_tilt
+        name: Kippstellung
+      - entity: sensor.shellydw2_07a36f_temperature
+        name: Fenstersensor-Temperatur
+      - entity: sensor.shellydw2_07a36f_luminosity
+        name: Fenstersensor-Helligkeit
+      - entity: binary_sensor.shellydw2_a4cf12f4307a_door
+        name: Balkontür
+      - entity: sensor.shellydw2_a4cf12f4307a_temperature
+        name: Türsensor-Temperatur
+      - entity: sensor.shellydw2_a4cf12f4307a_luminosity
+        name: Türsensor-Helligkeit
+      - entity: sensor.shellyht_1ed4eb_temperature
+        name: Raumtemperatur
+      - entity: sensor.shellyht_1ed4eb_humidity
+        name: Luftfeuchtigkeit
+    - type: vertical-stack
+      cards:
+      - type: entities
+        title: Arbeitszimmer
+        show_header_toggle: false
+        entities:
+        - entity: binary_sensor.shellydw2_aa9da4_door
+          name: Fenster
+        - entity: sensor.shellydw2_aa9da4_tilt
+          name: Kippstellung
+        - entity: sensor.shellydw2_aa9da4_temperature
+          name: Fenstersensor-Temperatur
+        - entity: sensor.shellydw2_aa9da4_luminosity
+          name: Fenstersensor-Helligkeit
+        - entity: sensor.shellyht_79188a_temperature
+          name: Raumtemperatur
+        - entity: sensor.shellyht_79188a_humidity
+          name: Luftfeuchtigkeit
+      - type: media-control
+        entity: media_player.volumio
+    - type: entities
+      title: Schlafzimmer
+      show_header_toggle: false
+      entities:
+      - entity: binary_sensor.shellydw2_08f9e051afef_door
+        name: Fenster
+      - entity: sensor.shellydw2_08f9e051afef_tilt
+        name: Kippstellung
+      - entity: sensor.shellydw2_08f9e051afef_temperature
+        name: Fenstersensor-Temperatur
+      - entity: sensor.shellydw2_08f9e051afef_luminosity
+        name: Fenstersensor-Helligkeit
+      - entity: sensor.shellyht_793892_temperature
+        name: Raumtemperatur
+      - entity: sensor.shellyht_793892_humidity
+        name: Luftfeuchtigkeit
+      - entity: sensor.schlafzimmer_temperatur
+        name: Echo-Temperatur
+  - type: entities
+    title: Batterien
+    show_header_toggle: false
+    state_color: true
+    entities:
+    - entity: sensor.shellydw2_a4cf12f4307a_battery
+      name: Balkontür Wohnzimmer
+    - entity: sensor.shellydw2_07a36f_battery
+      name: Fenster Wohnzimmer
+    - entity: sensor.shellydw2_aa9da4_battery
+      name: Fenster Arbeitszimmer
+    - entity: sensor.shellydw2_6c3e7e_battery
+      name: Großes Fenster Arbeitszimmer
+    - entity: sensor.shellydw2_08f9e051afef_battery
+      name: Fenster Schlafzimmer
+    - entity: sensor.shellytrv_8cf681e113d0_battery
+      name: Heizkörper Arbeitszimmer
+    - entity: sensor.heizung_wohnzimmer_batteriestand
+      name: Heizkörper Wohnzimmer
+    - entity: sensor.shellytrv_842e14ffcba2_battery
+      name: Heizkörper Schlafzimmer
+    - entity: sensor.shellymotion2_8cf6811ca4ff_battery
+      name: Bewegungsmelder Flur vorne
+    - entity: sensor.shellymotion2_8cf681088e35_battery
+      name: Bewegungsmelder Flur hinten
+    - entity: sensor.shellymotion2_8cf68108d3e3_battery
+      name: Bewegungsmelder Küche
+cards: []
+subview: false
+show_icon_and_title: true
+icon: mdi:heat-wave
+title: Räume

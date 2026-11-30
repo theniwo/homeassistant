@@ -10,7 +10,7 @@ Dieses Repository enthält die Home-Assistant-Konfiguration für kalendergesteue
 - `automations.yaml` enthält Schicht-, Heizungs-, Licht-, Anwesenheits- und Geräteautomationen.
 - `scripts.yaml` enthält wiederverwendbare Skripte, darunter Wiederholungen für Shelly-TRV-Befehle und Echo-Ansagen.
 - `templates.yaml` enthält abgeleitete Status-Entities.
-- `dashboards/` enthält geprüfte Lovelace-Kartenfragmente. Das aktive Dashboard verwendet den Home-Assistant-Speichermodus und lädt diese Fragmente nicht automatisch.
+- `dashboards/` enthält geprüfte Lovelace-Kartenfragmente und mit `rooms.yaml` eine versionierte Kopie der Live-Ansicht „Räume“. Das aktive Dashboard verwendet den Home-Assistant-Speichermodus und lädt diese Dateien nicht automatisch.
 - Der [Helper-Namenskatalog](docs/helper-names.md) enthält die GUI-Namen und Zwecke der Helper.
 
 Zugangsdaten, Datenbanken, Backups, Logs und `.storage` sind absichtlich von Git ausgeschlossen. Zugangsdaten gehören in die lokale `secrets.yaml` von Home Assistant.
@@ -89,7 +89,7 @@ Die Weckerautomation prüft täglich um **18:00** den Kalender für morgen, aktu
 
 ![Home-Assistant-Dashboard mit Overrides, Morgenübersicht, Status, Echo- und Lichtsteuerung, Schlaf- und Wecker-Helpern, Heizprofilen und Schichtzeiten](docs/images/home-assistant-dashboard-2026-10.png)
 
-Der Screenshot zeigt die Live-Ansicht Home vom 28.10.2026. Die Karte „Echo & Licht“ enthält Lautstärkeregler, das Auswahlmenü für den Bluetooth-Disconnect sowie Verbindungs- und Wiederholungswerte. Die übrigen Karten gruppieren Overrides, den morgigen Ablauf, Gerätestatus, Sleep Mode und Erinnerungen, Heizprofile sowie Schichtzeiten. In dieser Aufnahme ist „Zum Schlafen“ ausgewählt.
+Der Screenshot zeigt die Live-Ansicht Home vom 28.10.2026. Die Karte „Echo & Licht“ enthält Lautstärkeregler, das Auswahlmenü für den Bluetooth-Disconnect sowie Verbindungs- und Wiederholungswerte. Die übrigen Karten gruppieren Overrides, den morgigen Ablauf, Gerätestatus, Sleep Mode und Erinnerungen, Heizprofile sowie Schichtzeiten. In dieser Aufnahme ist „Zum Schlafen“ ausgewählt. Die separate Ansicht „Räume“ zeigt die drei Thermostatkarten gemeinsam ganz oben unter „Heizungen“. Darunter folgen die drei Raumspalten unter „Sensoren“; die Batteriestände stehen am Ende dieser Sektion. Die Raumnamen lauten einheitlich „Wohnzimmer“, „Arbeitszimmer“ und „Schlafzimmer“. Die Live-Ansicht im Speichermodus ist in `dashboards/rooms.yaml` versioniert gespiegelt.
 
 Die DND-Kachel zeigt die globale DND-Anforderung und die einzelnen Geräteschalter. Gedrückthalten eines Schalters für GNOME, Snom oder Samsung S25 setzt dessen Richtlinie auf `Follow global` zurück. Die Echo-Schalter bleiben unabhängig steuerbar.
 
