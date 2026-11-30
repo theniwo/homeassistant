@@ -6,6 +6,7 @@
 - 🧹 Unified the room labels as `Wohnzimmer`, `Arbeitszimmer`, and `Schlafzimmer`; retained the Volumio media controls in the Arbeitszimmer column.
 - 📝 Added `dashboards/rooms.yaml` as a versioned mirror of the storage-managed live view.
 - 🧹 Widened the top thermostat cards into two columns while keeping the sensor room columns at three.
+- 🎨 Set each thermostat card to span the full width of the `Heizungen` section; sensor columns remain three wide.
 
 ## 2026-11-25
 
