@@ -8,7 +8,7 @@ sections:
     heading: Heizungen
     heading_style: title
   - type: grid
-    columns: 3
+    columns: 2
     square: false
     cards:
     - type: thermostat

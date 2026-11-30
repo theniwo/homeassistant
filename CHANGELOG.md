@@ -5,6 +5,7 @@
 - 🧹 Reorganized the Rooms dashboard view: all three thermostat cards are at the top; the three consistently named room sensor columns and battery readings are grouped below under `Sensoren`.
 - 🧹 Unified the room labels as `Wohnzimmer`, `Arbeitszimmer`, and `Schlafzimmer`; retained the Volumio media controls in the Arbeitszimmer column.
 - 📝 Added `dashboards/rooms.yaml` as a versioned mirror of the storage-managed live view.
+- 🧹 Widened the top thermostat cards into two columns while keeping the sensor room columns at three.
 
 ## 2026-11-25
 
