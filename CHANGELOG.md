@@ -7,6 +7,7 @@
 - 📝 Added `dashboards/rooms.yaml` as a versioned mirror of the storage-managed live view.
 - 🧹 Widened the top thermostat cards into two columns while keeping the sensor room columns at three.
 - 🎨 Set each thermostat card to span the full width of the `Heizungen` section; sensor columns remain three wide.
+- 🧹 Set the heater and sensor grids themselves to span all 12 section columns, with three room columns each.
 
 ## 2026-11-25
 
