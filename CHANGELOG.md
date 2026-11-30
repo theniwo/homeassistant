@@ -8,6 +8,7 @@
 - 🧹 Widened the top thermostat cards into two columns while keeping the sensor room columns at three.
 - 🎨 Set each thermostat card to span the full width of the `Heizungen` section; sensor columns remain three wide.
 - 🧹 Set the heater and sensor grids themselves to span all 12 section columns, with three room columns each.
+- 🐛 Expanded both Rooms sections across all three view columns and each inner grid across 36 grid units, so heaters and room sensors use the full available page width in three equal columns.
 
 ## 2026-11-25
 

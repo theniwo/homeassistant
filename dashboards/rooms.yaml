@@ -1,5 +1,5 @@
 type: sections
-max_columns: 1
+max_columns: 3
 path: rooms
 sections:
 - type: grid
@@ -11,7 +11,7 @@ sections:
     columns: 3
     square: false
     grid_options:
-      columns: 12
+      columns: 36
     cards:
     - type: thermostat
       entity: climate.shellytrv_8cf68118891f
@@ -22,6 +22,7 @@ sections:
     - type: thermostat
       entity: climate.shellytrv_842e14ffcba2
       name: Schlafzimmer
+  column_span: 3
 - type: grid
   cards:
   - type: heading
@@ -92,7 +93,7 @@ sections:
       - entity: sensor.schlafzimmer_temperatur
         name: Echo-Temperatur
     grid_options:
-      columns: 12
+      columns: 36
   - type: entities
     title: Batterien
     show_header_toggle: false
@@ -121,7 +122,8 @@ sections:
     - entity: sensor.shellymotion2_8cf68108d3e3_battery
       name: Bewegungsmelder Küche
     grid_options:
-      columns: 12
+      columns: 36
+  column_span: 3
 cards: []
 subview: false
 show_icon_and_title: true
