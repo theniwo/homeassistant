@@ -4302,6 +4302,19 @@
   actions:
   - action: script.sleep_mode_end_now
   mode: single
+- id: calendar_shifts_sleep_mode_daily_fallback
+  alias: Calendar - Shifts - Sleep mode daily fallback
+  description: Ends an active Sleep Mode at the configurable daily fallback time using the standard shutdown script.
+  triggers:
+  - trigger: time
+    at: input_datetime.sleep_mode_fallback_time
+  conditions:
+  - condition: state
+    entity_id: input_boolean.sleep_mode_state
+    state: 'on'
+  actions:
+  - action: script.sleep_mode_end_now
+  mode: single
 - id: calendar_shifts_echo_display_after_alarm_dismissal
   alias: Calendar - Shifts - Echo display after alarm dismissal
   description: Turns on the bedroom Echo clock after its alarm is dismissed and a configurable delay has elapsed.

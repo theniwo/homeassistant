@@ -199,3 +199,9 @@ input_datetime:
     has_date: false
     has_time: true
     icon: mdi:clock-outline
+  sleep_mode_fallback_time:
+    name: Sleep mode fallback time
+    initial: "12:00"
+    has_date: false
+    has_time: true
+    icon: mdi:sleep-off

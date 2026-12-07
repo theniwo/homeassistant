@@ -50,6 +50,7 @@ GUI helper names use concise English labels. Temperature helpers use the room na
 | `input_datetime.late_shift_end` | Late shift end | Late shift end time |
 | `input_datetime.free_shift_start` | Free shift start | Start time for free-shift profile |
 | `input_datetime.vacation_wake_time` | Vacation wake time | Wake time for the vacation profile |
+| `input_datetime.sleep_mode_fallback_time` | Sleep mode fallback time | Daily time to end active Sleep Mode; initial value 12:00 |
 | `input_number.alarm_offset` | Alarm lead | Hours before shift start |
 | `input_datetime.alarm_setup_time` | Alarm check time | Daily time for the next-day calendar check |
 | `input_number.sleep_duration` | Sleep duration | Sleep duration, hours |

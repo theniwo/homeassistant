@@ -49,7 +49,7 @@ In the Home Assistant UI, `Lead` means before the reference event and `Delay` me
 
 ### Sleep Mode and alarm dismissal
 
-Sleep Mode stays active when the Alexa alarm starts ringing at its scheduled time. It ends only after the bedroom Echo alarm is dismissed; snoozing does not end Sleep Mode. Home Assistant then calls `script.sleep_mode_end_now`, which resets Samsung Sleep Mode, its internal state, Snom DND, and the FRITZ!Box answering machines under the same override and sick-mode rules as manual shutdown.
+Sleep Mode stays active when the Alexa alarm starts ringing at its scheduled time. It ends after the bedroom Echo alarm is dismissed; snoozing does not end Sleep Mode. As a daily safety fallback, an active Sleep Mode also ends at `input_datetime.sleep_mode_fallback_time` (initially 12:00). Both paths call `script.sleep_mode_end_now`, which resets Samsung Sleep Mode, its internal state, Snom DND, and the FRITZ!Box answering machines under the same override and sick-mode rules as manual shutdown.
 
 Alexa Media Player reports that an alarm was dismissed, but does not reliably identify whether dismissal came from a voice command or an app. In the normal flow, “Alexa, stop the alarm” triggers this automation; dismissing the bedroom alarm another way can also trigger it. The alarm must be dismissed, not snoozed.
 
@@ -63,10 +63,12 @@ The notification runs before deletion and does not depend on Alexa voice-history
 
 ```mermaid
 flowchart LR
-    A[Alarm rings] --> B[Sleep Mode stays active]
-    B --> C{Bedroom alarm dismissed?}
-    C -->|Snoozed| B
-    C -->|Yes| D[End Sleep Mode]
+    A[Sleep Mode active] --> B{Bedroom alarm dismissed?}
+    B -->|Snoozed or no| A
+    B -->|Yes| D[End Sleep Mode]
+    A --> C{Daily fallback reached?}
+    C -->|No| A
+    C -->|Yes| D
     D --> E[Reset Samsung, Snom, and FRITZ!Box under override rules]
 ```
 

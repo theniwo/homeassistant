@@ -1,0 +1,18 @@
+type: entities
+title: Schlaf, Wecker & Tabletten
+entities:
+  - entity: input_boolean.enforce_sleep
+    name: Zimmerabschaltung beim Sleep Mode
+  - entity: input_select.enforce_sleep_reset_mode
+    name: Enforce Sleep Rücksetzregel
+  - entity: input_select.whz_sleep_profile
+    name: Wohnzimmer Heizprofil im Sleep Mode
+  - entity: input_datetime.sleep_mode_fallback_time
+  - entity: input_number.sleep_duration
+  - entity: input_number.wind_down_offset
+  - entity: input_number.dnd_offset
+  - entity: input_number.alarm_offset
+  - entity: input_number.pill_morning_offset
+  - entity: input_number.pill_bedtime_offset
+  - entity: input_number.sick_pill_offset
+show_header_toggle: false

@@ -49,7 +49,7 @@ In der Home-Assistant-Oberfläche bedeutet `Lead`, dass ein Ereignis vor dem Bez
 
 ### Sleep Mode und Weckerende
 
-Der Sleep Mode bleibt aktiv, wenn der Alexa-Wecker zur geplanten Zeit zu klingeln beginnt. Er endet erst, wenn der Wecker des Schlafzimmer-Echos beendet wurde; ein Snooze beendet den Sleep Mode nicht. Beim Beenden ruft Home Assistant `script.sleep_mode_end_now` auf. Dadurch werden Samsung Sleep Mode, der interne Status, Snom-DND und die FRITZ!Box-Anrufbeantworter nach denselben Override- und Krank-Regeln wie beim manuellen Beenden zurückgesetzt.
+Der Sleep Mode bleibt aktiv, wenn der Alexa-Wecker zur geplanten Zeit zu klingeln beginnt. Er endet, wenn der Wecker des Schlafzimmer-Echos beendet wurde; ein Snooze beendet ihn nicht. Als täglicher Sicherheits-Fallback wird ein noch aktiver Sleep Mode außerdem zum Zeitpunkt von `input_datetime.sleep_mode_fallback_time` beendet (Startwert 12:00). Beide Wege rufen `script.sleep_mode_end_now` auf. Dadurch werden Samsung Sleep Mode, der interne Status, Snom-DND und die FRITZ!Box-Anrufbeantworter nach denselben Override- und Krank-Regeln wie beim manuellen Beenden zurückgesetzt.
 
 Alexa Media Player liefert ein Ereignis für das Beenden eines Weckers, aber keine verlässliche Angabe dazu, ob der Befehl per Sprache oder in einer App gegeben wurde. Im üblichen Ablauf löst „Alexa, Wecker aus“ die Automation aus; ein anderweitig beendeter Wecker im Schlafzimmer kann sie ebenfalls auslösen. Der Echo-Wecker muss beendet sein und darf nicht nur auf Snooze stehen.
 
@@ -63,10 +63,12 @@ Die Meldung wird vor dem Löschbefehl ausgelöst und benötigt kein Alexa-Sprach
 
 ```mermaid
 flowchart LR
-    A[Wecker klingelt] --> B[Sleep Mode bleibt aktiv]
-    B --> C{Schlafzimmer-Wecker beendet?}
-    C -->|Snooze| B
-    C -->|Ja| D[Sleep Mode beenden]
+    A[Sleep Mode aktiv] --> B{Schlafzimmer-Wecker beendet?}
+    B -->|Snooze oder nein| A
+    B -->|Ja| D[Sleep Mode beenden]
+    A --> C{Tägliche Fallback-Zeit erreicht?}
+    C -->|Nein| A
+    C -->|Ja| D
     D --> E[Samsung, Snom und FRITZ!Box nach Override-Regeln zurücksetzen]
 ```
 

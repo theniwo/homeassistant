@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07
+
+- ✨ Added a configurable daily Sleep Mode fallback, initially 12:00, exposed in the Sleep, Alarm & Pills dashboard card and routed through the existing shutdown script.
+
 ## 2026-11-30
 
 - 🧹 Reorganized the Rooms dashboard view: all three thermostat cards are at the top; the three consistently named room sensor columns and battery readings are grouped below under `Sensoren`.
