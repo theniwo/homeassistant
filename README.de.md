@@ -148,7 +148,7 @@ Ein Tabletten-Lead von null bedeutet „jetzt ansagen“ zum geplanten Beginn be
 | `input_number.sz_target_temp` | 18 °C | 4–31 °C / 1 °C | Komforttemperatur Schlafzimmer |
 | `input_number.heating_min_temp` | 16 °C | 4–18 °C / 0,5 °C | Grundtemperatur außerhalb der Komfortfenster bei geschlossenem Fenster |
 | `input_number.window_open_temp` | 4 °C | 4–5 °C / 1 °C | Sollwert bei offenem Fenster; 4 °C bedeutet aus |
-| `input_number.window_open_check_attempts` | 3 | 1–10 / 1 | Anzahl der Nachprüfungen, solange ein Fenster offen ist |
+| `input_number.window_open_check_attempts` | 6 | 1–10 / 1 | Anzahl der Nachprüfungen, solange ein Fenster offen ist |
 | `input_number.window_open_check_interval` | 15 s | 5–60 s / 5 s | Abstand zwischen den Nachprüfungen |
 | `input_number.heating_preheat_offset` | 1 h | 0–2 h / 0,25 h | Heizvorlauf (Lead) vor einem Planereignis |
 | `input_number.heating_cooldown_offset` | 0,5 h | 0–2 h / 0,25 h | Abkühlbeginn (Lead) vor Schichtende |

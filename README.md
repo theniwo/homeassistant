@@ -148,7 +148,7 @@ A lead of zero for a pill reminder means “announce now” at the scheduled sta
 | `input_number.sz_target_temp` | 18 °C | 4–31 °C / 1 °C | Bedroom comfort target |
 | `input_number.heating_min_temp` | 16 °C | 4–18 °C / 0.5 °C | Base target outside comfort windows with windows closed |
 | `input_number.window_open_temp` | 4 °C | 4–5 °C / 1 °C | Target while a window is open; 4 °C is the off setting |
-| `input_number.window_open_check_attempts` | 3 | 1–10 / 1 | Number of follow-up checks while a window remains open |
+| `input_number.window_open_check_attempts` | 6 | 1–10 / 1 | Number of follow-up checks while a window remains open |
 | `input_number.window_open_check_interval` | 15 s | 5–60 s / 5 s | Time between follow-up checks |
 | `input_number.heating_preheat_offset` | 1 h | 0–2 h / 0.25 h | Preheat lead before a schedule event |
 | `input_number.heating_cooldown_offset` | 0.5 h | 0–2 h / 0.25 h | Cooldown lead before shift end |

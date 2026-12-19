@@ -3781,7 +3781,7 @@
     id: startup
   actions:
   - variables:
-      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(3) }}"
+      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(6) }}"
       check_interval_seconds: "{{ states('input_number.window_open_check_interval') | int(15) }}"
       window_open_temperature: "{{ states('input_number.window_open_temp') | float(none) }}"
       window_is_open: >-
@@ -3841,7 +3841,7 @@
     id: startup
   actions:
   - variables:
-      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(3) }}"
+      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(6) }}"
       check_interval_seconds: "{{ states('input_number.window_open_check_interval') | int(15) }}"
       window_open_temperature: "{{ states('input_number.window_open_temp') | float(none) }}"
       window_is_open: >-
@@ -3899,7 +3899,7 @@
     id: startup
   actions:
   - variables:
-      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(3) }}"
+      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(6) }}"
       check_interval_seconds: "{{ states('input_number.window_open_check_interval') | int(15) }}"
       window_open_temperature: "{{ states('input_number.window_open_temp') | float(none) }}"
       window_is_open: "{{ is_state('binary_sensor.shellydw2_08f9e051afef_door', 'on') or (trigger.id == 'window_open' and states(trigger.entity_id) in ['unknown', 'unavailable']) }}"

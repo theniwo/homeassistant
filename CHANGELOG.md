@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19
+
+- 🐛 Gave open-window TRV confirmation six 15-second checks before alerting, allowing more time for slow devices to report the 4 °C target.
+
 ## 2026-12-07
 
 - ✨ Added a configurable daily Sleep Mode fallback, initially 12:00, exposed in the Sleep, Alarm & Pills dashboard card and routed through the existing shutdown script.

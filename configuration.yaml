@@ -173,7 +173,7 @@ input_number:
     min: 1
     max: 10
     step: 1
-    initial: 3
+    initial: 6
     mode: slider
     icon: mdi:counter
   window_open_check_interval:
