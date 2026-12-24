@@ -4315,6 +4315,31 @@
   actions:
   - action: script.sleep_mode_end_now
   mode: single
+- id: calendar_shifts_sleep_mode_start_fallback
+  alias: Calendar - Shifts - Sleep mode start fallback
+  description: Starts Sleep Mode at the configurable default time only when no calendar entry exists for today.
+  triggers:
+  - trigger: time
+    at: input_datetime.sleep_mode_start_fallback_time
+  conditions:
+  - condition: state
+    entity_id: input_boolean.sleep_mode_state
+    state: 'off'
+  - condition: state
+    entity_id: person.niwo
+    state: home
+  actions:
+  - action: calendar.get_events
+    target:
+      entity_id: calendar.shifts
+    data:
+      start_date_time: "{{ now().replace(hour=0, minute=0, second=0, microsecond=0).isoformat() }}"
+      end_date_time: "{{ (now() + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0).isoformat() }}"
+    response_variable: sleep_mode_fallback_calendar
+  - condition: template
+    value_template: "{{ sleep_mode_fallback_calendar.get('calendar.shifts', {}).get('events', []) | length == 0 }}"
+  - action: script.sleep_mode_now
+  mode: single
 - id: calendar_shifts_echo_display_after_alarm_dismissal
   alias: Calendar - Shifts - Echo display after alarm dismissal
   description: Turns on the bedroom Echo clock after its alarm is dismissed and a configurable delay has elapsed.

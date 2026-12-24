@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24
+
+- ✨ Added an editable midnight Sleep Mode start fallback. It activates only when the user is home, Sleep Mode is still off, and `calendar.shifts` has no event for the day; it calls the existing Sleep Mode activation script.
+
 ## 2026-12-19
 
 - 🐛 Gave open-window TRV confirmation six 15-second checks before alerting, allowing more time for slow devices to report the 4 °C target.

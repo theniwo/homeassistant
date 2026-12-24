@@ -8,6 +8,7 @@ entities:
   - entity: input_select.whz_sleep_profile
     name: Wohnzimmer Heizprofil im Sleep Mode
   - entity: input_datetime.sleep_mode_fallback_time
+  - entity: input_datetime.sleep_mode_start_fallback_time
   - entity: input_number.sleep_duration
   - entity: input_number.wind_down_offset
   - entity: input_number.dnd_offset

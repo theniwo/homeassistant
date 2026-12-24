@@ -50,6 +50,7 @@ In the Home Assistant UI, `Lead` means before the reference event and `Delay` me
 ### Sleep Mode and alarm dismissal
 
 Sleep Mode stays active when the Alexa alarm starts ringing at its scheduled time. It ends after the bedroom Echo alarm is dismissed; snoozing does not end Sleep Mode. As a daily safety fallback, an active Sleep Mode also ends at `input_datetime.sleep_mode_fallback_time` (initially 12:00). Both paths call `script.sleep_mode_end_now`, which resets Samsung Sleep Mode, its internal state, Snom DND, and the FRITZ!Box answering machines under the same override and sick-mode rules as manual shutdown.
+At midnight, `input_datetime.sleep_mode_start_fallback_time` (initially 00:00) starts Sleep Mode if `calendar.shifts` has no event for the current day and `person.niwo` is home. It uses `script.sleep_mode_now` and does not restart an already active sleep period. The time is editable on the dashboard.
 
 Alexa Media Player reports that an alarm was dismissed, but does not reliably identify whether dismissal came from a voice command or an app. In the normal flow, “Alexa, stop the alarm” triggers this automation; dismissing the bedroom alarm another way can also trigger it. The alarm must be dismissed, not snoozed.
 
