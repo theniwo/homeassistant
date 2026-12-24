@@ -2,7 +2,7 @@
 
 ## 2026-12-24
 
-- ✨ Added an editable midnight Sleep Mode start fallback. It activates only when the user is home, Sleep Mode is still off, and `calendar.shifts` has no event for the day; it calls the existing Sleep Mode activation script.
+- ✨ Added an editable midnight Sleep Mode start fallback. It activates only when the user is home, Work Schedule Mode is not Sick, Sleep Mode is still off, and `calendar.shifts` has no event for the day; it calls the existing Sleep Mode activation script.
 
 ## 2026-12-19
 
