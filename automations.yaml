@@ -2137,7 +2137,7 @@
   mode: restart
 - id: '1784022338118'
   alias: 'Alexa: Wecker in Sperrzeit blockieren (Universal)'
-  description: Löscht Wecker in der Sperrzeit, egal für welchen Tag sie gestellt wurden.
+  description: Warns before removing Alexa alarms inside configured quiet hours; a temporary override allows an early alarm and resets when quiet hours end.
   trigger:
   - platform: state
     entity_id:
@@ -2145,21 +2145,88 @@
     - sensor.arbeitszimmer_next_alarm
     - sensor.badezimmer_next_alarm
     - sensor.schlafzimmer_next_alarm
-  condition:
-  - condition: template
-    value_template: '{{ trigger.to_state.state not in [''unavailable'', ''unknown'', ''none''] }}'
-  - condition: template
-    value_template: "{% if trigger.to_state.state is defined and trigger.to_state.state != 'unknown' %}\n  {% set alarm_dt = trigger.to_state.state | as_datetime %}\n  {% if alarm_dt is not none %}\n    {% set alarm_time = (alarm_dt | as_local).strftime('%H:%M') %}\n    {{ '22:00' <= alarm_time or alarm_time < '06:00' }}\n  {% else %}\n    false\n  {% endif %}\n{% else %}\n  false\n{% endif %}\n"
+    id: alarm_changed
+  - platform: time
+    at: input_datetime.echo_quiet_end
+    id: quiet_end
   action:
-  - action: script.alexa_output_with_configured_volume
-    data:
-      output_type: custom
-      output_target: '{{ trigger.entity_id | replace(''sensor.'', ''media_player.'') | replace(''_next_alarm'', '''') }}'
-      volume_targets:
-      - '{{ trigger.entity_id | replace(''sensor.'', ''media_player.'') | replace(''_next_alarm'', '''') }}'
-      message: '{% set alarm_dt = trigger.to_state.state | as_datetime %} Lösche meinen Wecker für {{ (alarm_dt | as_local).strftime(''%H:%M'') }} Uhr
-
-        '
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: quiet_end
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.alexa_alarm_quiet_override
+    - conditions:
+      - condition: trigger
+        id: alarm_changed
+      sequence:
+      - variables:
+          alarm_state_valid: "{{ trigger.to_state is not none
+   and trigger.to_state.state not in ['unknown', 'unavailable', 'none', '']
+   and (trigger.to_state.state | as_datetime(default=none)) is not none }}"
+          alarm_time: >-
+            {% set alarm_dt = trigger.to_state.state | as_datetime(default=none) %}
+            {{ (alarm_dt | as_local).strftime('%H:%M') if alarm_dt is not none else 'unbekannt' }}
+          source_name: >-
+            {% set player = trigger.entity_id | replace('sensor.', 'media_player.') | replace('_next_alarm', '') %}
+            {{ state_attr(player, 'friendly_name') or player }}
+          quiet_start: >-
+            {% set value = states('input_datetime.echo_quiet_time') %}
+            {{ value[:5] if value not in ['unknown', 'unavailable', 'none', ''] else 'unbekannt' }}
+          quiet_end: >-
+            {% set value = states('input_datetime.echo_quiet_end') %}
+            {{ value[:5] if value not in ['unknown', 'unavailable', 'none', ''] else 'unbekannt' }}
+          quiet_window_match: >-
+            {%- set start_raw = states('input_datetime.echo_quiet_time') -%}
+            {%- set end_raw = states('input_datetime.echo_quiet_end') -%}
+            {%- set alarm_dt = trigger.to_state.state | as_datetime(default=none) -%}
+            {%- if alarm_dt is none or start_raw in ['unknown', 'unavailable', 'none', ''] or end_raw in ['unknown', 'unavailable', 'none', ''] or start_raw | length < 5 or end_raw | length < 5 -%}
+              false
+            {%- else -%}
+              {%- set alarm_clock = (alarm_dt | as_local).strftime('%H:%M') -%}
+              {%- set start_clock = start_raw[:5] -%}
+              {%- set end_clock = end_raw[:5] -%}
+              {%- if start_clock == end_clock -%}
+                false
+              {%- elif start_clock > end_clock -%}
+                {{ alarm_clock >= start_clock or alarm_clock < end_clock }}
+              {%- else -%}
+                {{ start_clock <= alarm_clock < end_clock }}
+              {%- endif -%}
+            {%- endif -%}
+      - condition: template
+        value_template: "{{ alarm_state_valid | bool(false) }}"
+      - condition: template
+        value_template: "{{ quiet_window_match | trim | bool(false) }}"
+      - choose:
+        - conditions:
+          - condition: state
+            entity_id: input_boolean.alexa_alarm_quiet_override
+            state: 'on'
+          sequence:
+          - action: notify.mobile_app_sm_s931b
+            data:
+              title: Früher Alexa-Wecker erlaubt
+              message: >-
+                Auf {{ source_name }} wurde ein Wecker für {{ alarm_time }} Uhr erkannt.
+                Der Nachtruhe-Override ist aktiv; Home Assistant löscht den Wecker nicht.
+                Der Override wird um {{ quiet_end }} Uhr zurückgesetzt.
+        default:
+        - action: notify.mobile_app_sm_s931b
+          data:
+            title: Alexa-Wecker in der Nachtruhe gelöscht
+            message: >-
+              Auf {{ source_name }} wurde ein Wecker für {{ alarm_time }} Uhr erkannt.
+              Nachtruhe: {{ quiet_start }}–{{ quiet_end }}. Home Assistant sendet jetzt den Löschbefehl.
+        - action: script.alexa_output_with_configured_volume
+          data:
+            output_type: custom
+            output_target: "{{ trigger.entity_id | replace('sensor.', 'media_player.') | replace('_next_alarm', '') }}"
+            volume_targets:
+            - "{{ trigger.entity_id | replace('sensor.', 'media_player.') | replace('_next_alarm', '') }}"
+            message: "Lösche meinen Wecker für {{ alarm_time }} Uhr"
   mode: parallel
   max: 10
 - id: '1789932303759'
@@ -3714,7 +3781,7 @@
     id: startup
   actions:
   - variables:
-      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(3) }}"
+      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(6) }}"
       check_interval_seconds: "{{ states('input_number.window_open_check_interval') | int(15) }}"
       window_open_temperature: "{{ states('input_number.window_open_temp') | float(none) }}"
       window_is_open: >-
@@ -3774,7 +3841,7 @@
     id: startup
   actions:
   - variables:
-      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(3) }}"
+      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(6) }}"
       check_interval_seconds: "{{ states('input_number.window_open_check_interval') | int(15) }}"
       window_open_temperature: "{{ states('input_number.window_open_temp') | float(none) }}"
       window_is_open: >-
@@ -3832,7 +3899,7 @@
     id: startup
   actions:
   - variables:
-      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(3) }}"
+      check_attempts: "{{ states('input_number.window_open_check_attempts') | int(6) }}"
       check_interval_seconds: "{{ states('input_number.window_open_check_interval') | int(15) }}"
       window_open_temperature: "{{ states('input_number.window_open_temp') | float(none) }}"
       window_is_open: "{{ is_state('binary_sensor.shellydw2_08f9e051afef_door', 'on') or (trigger.id == 'window_open' and states(trigger.entity_id) in ['unknown', 'unavailable']) }}"
@@ -4235,6 +4302,44 @@
   actions:
   - action: script.sleep_mode_end_now
   mode: single
+- id: calendar_shifts_sleep_mode_daily_fallback
+  alias: Calendar - Shifts - Sleep mode daily fallback
+  description: Ends an active Sleep Mode at the configurable daily fallback time using the standard shutdown script.
+  triggers:
+  - trigger: time
+    at: input_datetime.sleep_mode_fallback_time
+  conditions:
+  - condition: state
+    entity_id: input_boolean.sleep_mode_state
+    state: 'on'
+  actions:
+  - action: script.sleep_mode_end_now
+  mode: single
+- id: calendar_shifts_sleep_mode_start_fallback
+  alias: Calendar - Shifts - Sleep mode start fallback
+  description: Starts Sleep Mode at the configurable default time only when no calendar entry exists for today.
+  triggers:
+  - trigger: time
+    at: input_datetime.sleep_mode_start_fallback_time
+  conditions:
+  - condition: state
+    entity_id: input_boolean.sleep_mode_state
+    state: 'off'
+  - condition: state
+    entity_id: person.niwo
+    state: home
+  actions:
+  - action: calendar.get_events
+    target:
+      entity_id: calendar.shifts
+    data:
+      start_date_time: "{{ now().replace(hour=0, minute=0, second=0, microsecond=0).isoformat() }}"
+      end_date_time: "{{ (now() + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0).isoformat() }}"
+    response_variable: sleep_mode_fallback_calendar
+  - condition: template
+    value_template: "{{ sleep_mode_fallback_calendar.get('calendar.shifts', {}).get('events', []) | length == 0 }}"
+  - action: script.sleep_mode_now
+  mode: single
 - id: calendar_shifts_echo_display_after_alarm_dismissal
   alias: Calendar - Shifts - Echo display after alarm dismissal
   description: Turns on the bedroom Echo clock after its alarm is dismissed and a configurable delay has elapsed.
@@ -4276,11 +4381,11 @@
     at: input_datetime.echo_quiet_time
   - trigger: time
     id: quiet_end
-    at: input_datetime.echo_quiet_end_time
+    at: input_datetime.echo_quiet_end
   - trigger: state
     entity_id:
     - input_datetime.echo_quiet_time
-    - input_datetime.echo_quiet_end_time
+    - input_datetime.echo_quiet_end
     - input_datetime.echo_fallback_time
     - input_number.echo_day_volume
     - input_number.echo_night_volume
@@ -4307,14 +4412,14 @@
       night_volume: "{{ (states('input_number.echo_night_volume') | float(3)) / 10 }}"
       quiet_hours: >-
         {% set quiet_start_raw = states('input_datetime.echo_quiet_time') %}
-        {% set quiet_end_raw = states('input_datetime.echo_quiet_end_time') %}
+        {% set quiet_end_raw = states('input_datetime.echo_quiet_end') %}
         {% set quiet_start = today_at(quiet_start_raw if quiet_start_raw not in ['unknown', 'unavailable', 'none', ''] else '22:00') %}
         {% set quiet_end = today_at(quiet_end_raw if quiet_end_raw not in ['unknown', 'unavailable', 'none', ''] else '07:00') %}
         {{ (quiet_start > quiet_end and (now() >= quiet_start or now() < quiet_end))
            or (quiet_start < quiet_end and now() >= quiet_start and now() < quiet_end) }}
       scheduled_volume: >-
         {% set quiet_start_raw = states('input_datetime.echo_quiet_time') %}
-        {% set quiet_end_raw = states('input_datetime.echo_quiet_end_time') %}
+        {% set quiet_end_raw = states('input_datetime.echo_quiet_end') %}
         {% set quiet_start = today_at(quiet_start_raw if quiet_start_raw not in ['unknown', 'unavailable', 'none', ''] else '22:00') %}
         {% set quiet_end = today_at(quiet_end_raw if quiet_end_raw not in ['unknown', 'unavailable', 'none', ''] else '07:00') %}
         {% set quiet_hours = (quiet_start > quiet_end and (now() >= quiet_start or now() < quiet_end))

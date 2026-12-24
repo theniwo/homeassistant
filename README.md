@@ -10,7 +10,7 @@ This repository contains the Home Assistant configuration for calendar-based wor
 - `automations.yaml` contains the shift, heating, lighting, presence, and device automations.
 - `scripts.yaml` contains reusable scripts, including retrying Shelly TRV commands and Echo announcements.
 - `templates.yaml` contains derived status entities.
-- `dashboards/` contains reviewed Lovelace card fragments. The live dashboard uses Home Assistant storage mode, so these fragments are not loaded automatically.
+- `dashboards/` contains reviewed Lovelace card fragments and `rooms.yaml`, a versioned mirror of the live Rooms view. The live dashboard uses Home Assistant storage mode, so these files are not loaded automatically.
 - [Helper names](docs/helper-names.md) lists the GUI labels and purposes of the helpers.
 
 Credentials, databases, backups, logs, and `.storage` are intentionally excluded from Git. Keep credentials in Home Assistant's local `secrets.yaml`.
@@ -49,16 +49,27 @@ In the Home Assistant UI, `Lead` means before the reference event and `Delay` me
 
 ### Sleep Mode and alarm dismissal
 
-Sleep Mode stays active when the Alexa alarm starts ringing at its scheduled time. It ends only after the bedroom Echo alarm is dismissed; snoozing does not end Sleep Mode. Home Assistant then calls `script.sleep_mode_end_now`, which resets Samsung Sleep Mode, its internal state, Snom DND, and the FRITZ!Box answering machines under the same override and sick-mode rules as manual shutdown.
+Sleep Mode stays active when the Alexa alarm starts ringing at its scheduled time. It ends after the bedroom Echo alarm is dismissed; snoozing does not end Sleep Mode. As a daily safety fallback, an active Sleep Mode also ends at `input_datetime.sleep_mode_fallback_time` (initially 12:00). Both paths call `script.sleep_mode_end_now`, which resets Samsung Sleep Mode, its internal state, Snom DND, and the FRITZ!Box answering machines under the same override and sick-mode rules as manual shutdown.
+At midnight, `input_datetime.sleep_mode_start_fallback_time` (initially 00:00) starts Sleep Mode if `calendar.shifts` has no event for the current day and `person.niwo` is home. It uses `script.sleep_mode_now` and does not restart an already active sleep period. The time is editable on the dashboard.
 
 Alexa Media Player reports that an alarm was dismissed, but does not reliably identify whether dismissal came from a voice command or an app. In the normal flow, “Alexa, stop the alarm” triggers this automation; dismissing the bedroom alarm another way can also trigger it. The alarm must be dismissed, not snoozed.
 
+### Alexa alarms during quiet hours
+
+When a next-alarm sensor changes, `Alexa: Wecker in Sperrzeit blockieren (Universal)` checks its alarm time against `input_datetime.echo_quiet_time` and `input_datetime.echo_quiet_end`. If it falls inside the interval, the S25 first receives a notification with the time and the Echo that owns the alarm. Without an override, Home Assistant then sends the delete command to that Echo. This also catches alarms created in the Alexa app, provided Alexa Media Player updates the alarm sensor.
+
+`input_boolean.alexa_alarm_quiet_override` temporarily allows alarms during quiet hours. When enabled, a detected alarm stays active and the phone reports that the override is on. The helper turns itself off when the configured quiet period ends; its state is restored across Home Assistant restarts until then. It is available in **Home 🏠 → Echo & Licht → Echo quiet hours**.
+
+The notification runs before deletion and does not depend on Alexa voice-history events. Alexa Media Player exposes text fields such as the voice-command summary and response, but no voice recording as an audio attachment. The existing deletion action is an Alexa custom command, not a spoken Home Assistant confirmation.
+
 ```mermaid
 flowchart LR
-    A[Alarm rings] --> B[Sleep Mode stays active]
-    B --> C{Bedroom alarm dismissed?}
-    C -->|Snoozed| B
-    C -->|Yes| D[End Sleep Mode]
+    A[Sleep Mode active] --> B{Bedroom alarm dismissed?}
+    B -->|Snoozed or no| A
+    B -->|Yes| D[End Sleep Mode]
+    A --> C{Daily fallback reached?}
+    C -->|No| A
+    C -->|Yes| D
     D --> E[Reset Samsung, Snom, and FRITZ!Box under override rules]
 ```
 
@@ -81,7 +92,7 @@ The next-day alarm automation checks the calendar daily at **18:00**, refreshes 
 
 ![Home Assistant dashboard with overrides, tomorrow overview, status, Echo and light controls, sleep and alarm helpers, heating profiles, and shift times](docs/images/home-assistant-dashboard-2026-10.png)
 
-This screenshot shows the live Home view on 2026-10-28. The Echo & Light card contains volume controls, the Bluetooth disconnect selector, connect timing and retry settings. The other cards group overrides, tomorrow's schedule, device status, Sleep Mode and reminders, heating profiles, and shift times. In this capture, the selected Bluetooth plan is `Zum Schlafen`.
+This screenshot shows the live Home view on 2026-10-28. The Echo & Light card contains volume controls, the Bluetooth disconnect selector, connect timing and retry settings. The other cards group overrides, tomorrow's schedule, device status, Sleep Mode and reminders, heating profiles, and shift times. In this capture, the selected Bluetooth plan is `Zum Schlafen`. The separate Rooms view uses three equal room columns across the full available page width in both `Heizungen` and `Sensoren`; the battery list spans the page below. Room labels use `Wohnzimmer`, `Arbeitszimmer`, and `Schlafzimmer` consistently. The live storage-mode view is mirrored in `dashboards/rooms.yaml`.
 
 The DND card shows the global DND requirement and per-device switches. A long press on the GNOME, Snom, or Samsung S25 switch resets that device's policy to `Follow global`; Echo switches remain individually controlled.
 
@@ -102,7 +113,7 @@ All values in these tables are editable in Home Assistant. Ranges and steps are 
 | `input_datetime.alarm_setup_time` | 18:00 | Daily check for tomorrow's calendar and alarm |
 | `input_datetime.phone_handover_time` | 13:00 | Phone handover reminder time |
 | `input_datetime.echo_quiet_time` | 22:00 | Start of Echo quiet hours |
-| `input_datetime.echo_quiet_end_time` | 07:00 | End of Echo night rest; Night Volume applies until then without exception |
+| `input_datetime.echo_quiet_end` | 07:00 | End of Echo night rest; Night Volume applies until then without exception |
 | `input_datetime.echo_fallback_time` | 12:00 | Restore daytime Echo volume if no alarm is scheduled today |
 
 ### Relative timing helpers
@@ -138,7 +149,7 @@ A lead of zero for a pill reminder means “announce now” at the scheduled sta
 | `input_number.sz_target_temp` | 18 °C | 4–31 °C / 1 °C | Bedroom comfort target |
 | `input_number.heating_min_temp` | 16 °C | 4–18 °C / 0.5 °C | Base target outside comfort windows with windows closed |
 | `input_number.window_open_temp` | 4 °C | 4–5 °C / 1 °C | Target while a window is open; 4 °C is the off setting |
-| `input_number.window_open_check_attempts` | 3 | 1–10 / 1 | Number of follow-up checks while a window remains open |
+| `input_number.window_open_check_attempts` | 6 | 1–10 / 1 | Number of follow-up checks while a window remains open |
 | `input_number.window_open_check_interval` | 15 s | 5–60 s / 5 s | Time between follow-up checks |
 | `input_number.heating_preheat_offset` | 1 h | 0–2 h / 0.25 h | Preheat lead before a schedule event |
 | `input_number.heating_cooldown_offset` | 0.5 h | 0–2 h / 0.25 h | Cooldown lead before shift end |
@@ -163,6 +174,7 @@ The full list of GUI helper names and purposes is in the [helper catalogue](docs
 | `input_text.samsung_work_mode_id` | `104` | Samsung Work Mode routine ID |
 | `input_text.samsung_sleep_mode_id` | `100` | Samsung Sleep Mode routine ID |
 | `input_text.bt_phone_source` | Paired phone source, set locally | Bluetooth source selected on the bedroom Echo |
+| `input_boolean.alexa_alarm_quiet_override` | `off` | Keeps alarms during quiet hours; resets automatically when quiet hours end |
 
 Boolean helpers such as `input_boolean.sleep_mode_state`, `input_boolean.work_mode_state`, `input_boolean.dnd_override`, and `input_boolean.enforce_sleep` are state markers or dashboard controls. Their state changes at runtime and is not a schedule setting.
 
@@ -243,7 +255,7 @@ Heating bars assume you are home and the relevant windows are closed. The office
 - Shelly TRV commands use retry scripts that poll for the requested temperature and repeat until the device reports the target. When a window is open, a separate monitor checks the affected radiator using the two helpers above. If the reported target remains above `window_open_temp` after the configured checks, Home Assistant sends an alert to the Samsung phone and through Telegram. These check helpers are not shown on the dashboard. Window sensors are optional inputs to the heat decision; a sensor that is unavailable is not a required gate.
 - Motion lighting keeps the kitchen and separate front/rear hallway zones on while motion is detected. A two-minute off delay is supplemented by the ten-minute hallway fail-safe. The hallway remote’s left “All On” button turns on all available Home Assistant light entities and the current Shelly lighting relays; the right “All Off” button turns them all off. The relay list includes both kitchen channels (ceiling light and extractor hood), the living- and bedroom-ceiling outputs, the office ceiling, and the LED controller. The WLED preset selection uses its actual `select.wled_voreinstellung` entity.
 - `Home Leave - All` switches off the configured lights and non-workspace equipment while keeping PC/server and the protected workspace controls out of the away shutdown.
-- At 22:00 all Echoes switch to Night Volume and stay there until `echo_quiet_end_time` (07:00 by default). Alarm, Sleep Mode, and announcement actions cannot raise volume during that interval. Outside quiet hours, the existing alarm/Sleep Mode schedule and the noon no-alarm fallback apply. Announcements use `echo_announcement_volume` outside quiet hours and at most `echo_night_volume` during quiet hours.
+- At `echo_quiet_time` (22:00 by default), all Echoes switch to Night Volume through `echo_quiet_end` (07:00 by default). If the alarm or no-alarm fallback is later, announcements stay capped at `echo_night_volume` until that transition. The alarm, Sleep Mode, and volume-helper changes recalculate the schedule. The Home dashboard shows both editable quiet-hours times in Echo & Light; without an alarm, daytime volume returns at `echo_fallback_time` (12:00 by default).
 - Spoken Alexa announcements use the shared output script and run only while `person.niwo` is `home`. When away or when presence is unknown, announcements are skipped before Echo volume or DND is changed; Alexa custom commands used for device control remain available.
 - The bedroom bedside and standing lights turn on after `wake_light_delay` (currently one minute after the calculated alarm time). Separately, the bedroom Echo display turns on 15 seconds after alarm dismissal.
 - Sleep Mode asks the office Echo to switch off the Popotan “Mückenlampe”; outside Sleep Mode it asks the same Echo to switch it on. The plug is controlled through Alexa custom commands rather than a native Home Assistant switch entity. The bedroom Echo display is switched off/on through Alexa commands around Sleep Mode and Home Assistant startup.

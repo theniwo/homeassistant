@@ -10,7 +10,7 @@ Dieses Repository enthält die Home-Assistant-Konfiguration für kalendergesteue
 - `automations.yaml` enthält Schicht-, Heizungs-, Licht-, Anwesenheits- und Geräteautomationen.
 - `scripts.yaml` enthält wiederverwendbare Skripte, darunter Wiederholungen für Shelly-TRV-Befehle und Echo-Ansagen.
 - `templates.yaml` enthält abgeleitete Status-Entities.
-- `dashboards/` enthält geprüfte Lovelace-Kartenfragmente. Das aktive Dashboard verwendet den Home-Assistant-Speichermodus und lädt diese Fragmente nicht automatisch.
+- `dashboards/` enthält geprüfte Lovelace-Kartenfragmente und mit `rooms.yaml` eine versionierte Kopie der Live-Ansicht „Räume“. Das aktive Dashboard verwendet den Home-Assistant-Speichermodus und lädt diese Dateien nicht automatisch.
 - Der [Helper-Namenskatalog](docs/helper-names.md) enthält die GUI-Namen und Zwecke der Helper.
 
 Zugangsdaten, Datenbanken, Backups, Logs und `.storage` sind absichtlich von Git ausgeschlossen. Zugangsdaten gehören in die lokale `secrets.yaml` von Home Assistant.
@@ -49,16 +49,27 @@ In der Home-Assistant-Oberfläche bedeutet `Lead`, dass ein Ereignis vor dem Bez
 
 ### Sleep Mode und Weckerende
 
-Der Sleep Mode bleibt aktiv, wenn der Alexa-Wecker zur geplanten Zeit zu klingeln beginnt. Er endet erst, wenn der Wecker des Schlafzimmer-Echos beendet wurde; ein Snooze beendet den Sleep Mode nicht. Beim Beenden ruft Home Assistant `script.sleep_mode_end_now` auf. Dadurch werden Samsung Sleep Mode, der interne Status, Snom-DND und die FRITZ!Box-Anrufbeantworter nach denselben Override- und Krank-Regeln wie beim manuellen Beenden zurückgesetzt.
+Der Sleep Mode bleibt aktiv, wenn der Alexa-Wecker zur geplanten Zeit zu klingeln beginnt. Er endet, wenn der Wecker des Schlafzimmer-Echos beendet wurde; ein Snooze beendet ihn nicht. Als täglicher Sicherheits-Fallback wird ein noch aktiver Sleep Mode außerdem zum Zeitpunkt von `input_datetime.sleep_mode_fallback_time` beendet (Startwert 12:00). Beide Wege rufen `script.sleep_mode_end_now` auf. Dadurch werden Samsung Sleep Mode, der interne Status, Snom-DND und die FRITZ!Box-Anrufbeantworter nach denselben Override- und Krank-Regeln wie beim manuellen Beenden zurückgesetzt.
+Um Mitternacht startet `input_datetime.sleep_mode_start_fallback_time` (Startwert 00:00) den Sleep Mode, wenn `calendar.shifts` für den aktuellen Tag keinen Eintrag enthält und `person.niwo` zu Hause ist. Dafür wird `script.sleep_mode_now` verwendet; eine bereits aktive Schlafphase wird nicht erneut gestartet. Die Uhrzeit ist im Dashboard änderbar.
 
 Alexa Media Player liefert ein Ereignis für das Beenden eines Weckers, aber keine verlässliche Angabe dazu, ob der Befehl per Sprache oder in einer App gegeben wurde. Im üblichen Ablauf löst „Alexa, Wecker aus“ die Automation aus; ein anderweitig beendeter Wecker im Schlafzimmer kann sie ebenfalls auslösen. Der Echo-Wecker muss beendet sein und darf nicht nur auf Snooze stehen.
 
+### Alexa-Wecker während der Nachtruhe
+
+Wenn sich der nächste Alexa-Wecker-Sensor ändert, vergleicht `Alexa: Wecker in Sperrzeit blockieren (Universal)` die Weckerzeit mit `input_datetime.echo_quiet_time` und `input_datetime.echo_quiet_end`. Bei einem Treffer erhält das S25 zuerst eine Meldung mit Uhrzeit und dem Echo, auf dem der Wecker liegt. Ohne Override sendet Home Assistant anschließend den Löschbefehl an diesen Echo. Damit wird auch ein in der Alexa-App angelegter Wecker erkannt, sofern Alexa Media Player den Wecker-Sensor aktualisiert.
+
+`input_boolean.alexa_alarm_quiet_override` erlaubt vorübergehend Wecker innerhalb der Nachtruhe. Ist der Schalter an, bleibt ein erkannter Wecker bestehen und das Handy meldet, dass der Override aktiv ist. Der Schalter wird am Ende der konfigurierten Nachtruhe automatisch ausgeschaltet; sein Zustand wird bis dahin über Home-Assistant-Neustarts wiederhergestellt. Der Helper liegt im Dashboard **Home 🏠** unter **Echo & Licht → Echo quiet hours**.
+
+Die Meldung wird vor dem Löschbefehl ausgelöst und benötigt kein Alexa-Sprachhistorien-Ereignis. Alexa Media Player stellt über `alexa_media_voice_command` nur Textfelder wie Zusammenfassung und Antwort bereit, keine Sprachaufnahme als Audioanhang. Die bestehende Löschaktion ist ein Alexa-Custom-Command, keine gesprochene Home-Assistant-Bestätigung.
+
 ```mermaid
 flowchart LR
-    A[Wecker klingelt] --> B[Sleep Mode bleibt aktiv]
-    B --> C{Schlafzimmer-Wecker beendet?}
-    C -->|Snooze| B
-    C -->|Ja| D[Sleep Mode beenden]
+    A[Sleep Mode aktiv] --> B{Schlafzimmer-Wecker beendet?}
+    B -->|Snooze oder nein| A
+    B -->|Ja| D[Sleep Mode beenden]
+    A --> C{Tägliche Fallback-Zeit erreicht?}
+    C -->|Nein| A
+    C -->|Ja| D
     D --> E[Samsung, Snom und FRITZ!Box nach Override-Regeln zurücksetzen]
 ```
 
@@ -81,7 +92,7 @@ Die Weckerautomation prüft täglich um **18:00** den Kalender für morgen, aktu
 
 ![Home-Assistant-Dashboard mit Overrides, Morgenübersicht, Status, Echo- und Lichtsteuerung, Schlaf- und Wecker-Helpern, Heizprofilen und Schichtzeiten](docs/images/home-assistant-dashboard-2026-10.png)
 
-Der Screenshot zeigt die Live-Ansicht Home vom 28.10.2026. Die Karte „Echo & Licht“ enthält Lautstärkeregler, das Auswahlmenü für den Bluetooth-Disconnect sowie Verbindungs- und Wiederholungswerte. Die übrigen Karten gruppieren Overrides, den morgigen Ablauf, Gerätestatus, Sleep Mode und Erinnerungen, Heizprofile sowie Schichtzeiten. In dieser Aufnahme ist „Zum Schlafen“ ausgewählt.
+Der Screenshot zeigt die Live-Ansicht Home vom 28.10.2026. Die Karte „Echo & Licht“ enthält Lautstärkeregler, das Auswahlmenü für den Bluetooth-Disconnect sowie Verbindungs- und Wiederholungswerte. Die übrigen Karten gruppieren Overrides, den morgigen Ablauf, Gerätestatus, Sleep Mode und Erinnerungen, Heizprofile sowie Schichtzeiten. In dieser Aufnahme ist „Zum Schlafen“ ausgewählt. Die separate Ansicht „Räume“ nutzt unter „Heizungen“ und „Sensoren“ jeweils drei gleich breite Raumspalten über die gesamte verfügbare Seitenbreite. Jeder Raum belegt genau eine Spalte; die Batteriestände stehen darunter über die ganze Breite. Die Raumnamen lauten einheitlich „Wohnzimmer“, „Arbeitszimmer“ und „Schlafzimmer“. Die Live-Ansicht im Speichermodus ist in `dashboards/rooms.yaml` versioniert gespiegelt.
 
 Die DND-Kachel zeigt die globale DND-Anforderung und die einzelnen Geräteschalter. Gedrückthalten eines Schalters für GNOME, Snom oder Samsung S25 setzt dessen Richtlinie auf `Follow global` zurück. Die Echo-Schalter bleiben unabhängig steuerbar.
 
@@ -102,7 +113,7 @@ Alle Werte dieser Tabellen lassen sich in Home Assistant ändern. Einstellbereic
 | `input_datetime.alarm_setup_time` | 18:00 | Tägliche Kalender- und Weckerprüfung für morgen |
 | `input_datetime.phone_handover_time` | 13:00 | Zeitpunkt der Telefonübergabe |
 | `input_datetime.echo_quiet_time` | 22:00 | Beginn der Echo-Ruhezeit |
-| `input_datetime.echo_quiet_end_time` | 07:00 | Ende der Echo-Nachtruhe; bis dahin gilt Night Volume ausnahmslos |
+| `input_datetime.echo_quiet_end` | 07:00 | Ende der Echo-Nachtruhe; bis dahin gilt Night Volume ausnahmslos |
 | `input_datetime.echo_fallback_time` | 12:00 | Tagsüber-Lautstärke, falls heute kein Wecker geplant ist |
 
 ### Relative Zeit-Helper
@@ -138,7 +149,7 @@ Ein Tabletten-Lead von null bedeutet „jetzt ansagen“ zum geplanten Beginn be
 | `input_number.sz_target_temp` | 18 °C | 4–31 °C / 1 °C | Komforttemperatur Schlafzimmer |
 | `input_number.heating_min_temp` | 16 °C | 4–18 °C / 0,5 °C | Grundtemperatur außerhalb der Komfortfenster bei geschlossenem Fenster |
 | `input_number.window_open_temp` | 4 °C | 4–5 °C / 1 °C | Sollwert bei offenem Fenster; 4 °C bedeutet aus |
-| `input_number.window_open_check_attempts` | 3 | 1–10 / 1 | Anzahl der Nachprüfungen, solange ein Fenster offen ist |
+| `input_number.window_open_check_attempts` | 6 | 1–10 / 1 | Anzahl der Nachprüfungen, solange ein Fenster offen ist |
 | `input_number.window_open_check_interval` | 15 s | 5–60 s / 5 s | Abstand zwischen den Nachprüfungen |
 | `input_number.heating_preheat_offset` | 1 h | 0–2 h / 0,25 h | Heizvorlauf (Lead) vor einem Planereignis |
 | `input_number.heating_cooldown_offset` | 0,5 h | 0–2 h / 0,25 h | Abkühlbeginn (Lead) vor Schichtende |
@@ -163,6 +174,7 @@ Die vollständige Übersicht der GUI-Namen und Zwecke steht im [Helper-Katalog](
 | `input_text.samsung_work_mode_id` | `104` | Routine-ID des Samsung Work Mode |
 | `input_text.samsung_sleep_mode_id` | `100` | Routine-ID des Samsung Sleep Mode |
 | `input_text.bt_phone_source` | Gekoppelte Handy-Quelle, lokal eingestellt | Bluetooth-Quelle des Schlafzimmer-Echos |
+| `input_boolean.alexa_alarm_quiet_override` | `off` | Lässt Wecker in der Nachtruhe bestehen; wird am Ende der Nachtruhe automatisch zurückgesetzt |
 
 Boolean-Helper wie `input_boolean.sleep_mode_state`, `input_boolean.work_mode_state`, `input_boolean.dnd_override` und `input_boolean.enforce_sleep` sind Statusmerker oder Dashboard-Schalter. Ihr Zustand ändert sich zur Laufzeit und ist kein Zeitplanwert.
 
@@ -243,7 +255,7 @@ Die Heizungsbalken gelten, wenn du zuhause bist und die jeweiligen Fenster gesch
 - Shelly-TRV-Befehle laufen über Retry-Skripte, die den Sollwert pollen und den Befehl wiederholen, bis das Gerät den Zielwert meldet. Bei offenem Fenster prüft eine separate Überwachung den betroffenen Heizkörper mit den beiden oben genannten Helpern. Bleibt der gemeldete Sollwert nach den konfigurierten Prüfungen über `window_open_temp`, sendet Home Assistant eine Meldung ans Samsung-Handy und per Telegram. Die Prüf-Helper sind nicht im Dashboard aufgeführt. Fenstersensoren wirken auf die Heizentscheidung ein; ein nicht erreichbarer Sensor ist keine Pflichtbedingung.
 - Bewegungslicht hält Küche sowie vorderen und hinteren Flur getrennt eingeschaltet, solange Bewegung erkannt wird. Zum zweiminütigen Nachlauf kommt eine zehnminütige Flur-Sicherheitsabschaltung. Die linke „Alle ein“-Taste des Flur-Schalters schaltet alle verfügbaren Home-Assistant-Licht-Entities und die aktuellen Shelly-Lichtrelais ein; die rechte „Alle aus“-Taste schaltet sie aus. Die Relaisliste enthält beide Küchenkanäle (Deckenlicht und Dunstabzugshaube), die Ausgänge für Wohn- und Schlafzimmer-Deckenlicht, das Arbeitszimmer-Deckenlicht und den LED-Controller. Die WLED-Voreinstellung wird über die tatsächliche Entity `select.wled_voreinstellung` gesetzt.
 - `Home Leave - All` schaltet konfigurierte Lampen und Geräte außerhalb der geschützten Arbeitsumgebung ab. PC, Server und die separat gesteuerten Arbeitszimmer-Kreise sind von dieser Abwesenheitsabschaltung ausgenommen.
-- Um 22:00 wechseln alle Echos auf Night Volume und bleiben bis `echo_quiet_end_time` (standardmäßig 07:00) dort. Auch Wecker-, Sleep-Mode- und Ansage-Aktionen dürfen die Lautstärke in diesem Zeitfenster nicht erhöhen. Außerhalb der Nachtruhe gelten die bisherige Wecker-/Sleep-Mode-Logik und mittags der Fallback ohne Wecker. Ansagen verwenden außerhalb der Nachtruhe `echo_announcement_volume`; während der Nachtruhe höchstens `echo_night_volume`.
+- Um `echo_quiet_time` (standardmäßig 22:00) wechseln alle Echos auf Night Volume und bleiben bis `echo_quiet_end` (standardmäßig 07:00) dort. Liegen Wecker oder Wecker-Fallback später, bleiben Ansagen bis zu diesem Übergang auf `echo_night_volume` begrenzt. Wecker, Sleep Mode und Änderungen der Lautstärke-Helper berechnen den Plan neu. In der 🏠-Ansicht zeigt Echo & Licht beide einstellbaren Nachtruhezeiten; ohne Wecker wird die Tageslautstärke um `echo_fallback_time` (standardmäßig 12:00) wiederhergestellt.
 - Gesprochene Alexa-Ansagen laufen über das gemeinsame Ausgabeskript und erfolgen nur, wenn `person.niwo` `home` ist. Bei Abwesenheit oder unbekanntem Anwesenheitsstatus werden sie übersprungen, bevor Echo-Lautstärke oder DND verändert werden. Alexa-Custom-Befehle zur Gerätesteuerung bleiben verfügbar.
 - Nachttisch- und Stehlampe schalten sich mit `wake_light_delay` ein (aktuell eine Minute nach der berechneten Weckerzeit). Separat davon schaltet sich das Schlafzimmer-Echo-Display 15 Sekunden nach dem Beenden des Weckers ein.
 - Sleep Mode bittet das Echo im Arbeitszimmer, die Popotan-Steckdose „Mückenlampe“ auszuschalten. Außerhalb von Sleep Mode sendet dasselbe Echo den Einschaltbefehl. Die Steckdose wird über Alexa-Custom-Befehle und nicht über einen nativen Home-Assistant-Schalter gesteuert. Das Display des Schlafzimmer-Echos wird rund um Sleep Mode und beim Home-Assistant-Start ebenfalls per Alexa-Befehl geschaltet.

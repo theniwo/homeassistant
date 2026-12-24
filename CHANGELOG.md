@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-24
+
+- ✨ Added an editable midnight Sleep Mode start fallback. It activates only when the user is home, Sleep Mode is still off, and `calendar.shifts` has no event for the day; it calls the existing Sleep Mode activation script.
+
+## 2026-12-19
+
+- 🐛 Gave open-window TRV confirmation six 15-second checks before alerting, allowing more time for slow devices to report the 4 °C target.
+
+## 2026-12-07
+
+- ✨ Added a configurable daily Sleep Mode fallback, initially 12:00, exposed in the Sleep, Alarm & Pills dashboard card and routed through the existing shutdown script.
+
+## 2026-11-30
+
+- 🧹 Reorganized the Rooms dashboard view: all three thermostat cards are at the top; the three consistently named room sensor columns and battery readings are grouped below under `Sensoren`.
+- 🧹 Unified the room labels as `Wohnzimmer`, `Arbeitszimmer`, and `Schlafzimmer`; retained the Volumio media controls in the Arbeitszimmer column.
+- 📝 Added `dashboards/rooms.yaml` as a versioned mirror of the storage-managed live view.
+- 🧹 Widened the top thermostat cards into two columns while keeping the sensor room columns at three.
+- 🎨 Set each thermostat card to span the full width of the `Heizungen` section; sensor columns remain three wide.
+- 🧹 Set the heater and sensor grids themselves to span all 12 section columns, with three room columns each.
+- 🐛 Expanded both Rooms sections across all three view columns and each inner grid across 36 grid units, so heaters and room sensors use the full available page width in three equal columns.
+
+## 2026-11-25
+
+- 🐛 Moved quiet-hours alarm detection to Alexa next-alarm sensor changes so the S25 is notified before Home Assistant sends the delete command, without depending on Alexa voice-history events.
+- ✨ Added a temporary dashboard override that preserves early alarms during quiet hours and resets when the configured quiet period ends.
+- 🐛 Aligned the repository helper key for the quiet-hours end with the live entity ID `input_datetime.echo_quiet_end`.
+- 🐛 Kept Echo announcements at Night Volume until the alarm or no-alarm fallback, in addition to the fixed quiet interval.
+- ✨ Grouped the editable quiet-hours start and end in the Home dashboard’s Echo & Light card.
+
 ## 2026-11-24
 
 - 🐛 Echo announcements and volume scheduling now respect a configurable night window from 22:00 to 07:00 by default; the night level cannot be raised during it.

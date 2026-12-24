@@ -50,6 +50,8 @@ GUI helper names use concise English labels. Temperature helpers use the room na
 | `input_datetime.late_shift_end` | Late shift end | Late shift end time |
 | `input_datetime.free_shift_start` | Free shift start | Start time for free-shift profile |
 | `input_datetime.vacation_wake_time` | Vacation wake time | Wake time for the vacation profile |
+| `input_datetime.sleep_mode_fallback_time` | Sleep mode fallback time | Daily time to end active Sleep Mode; initial value 12:00 |
+| `input_datetime.sleep_mode_start_fallback_time` | Sleep mode start fallback time | Start Sleep Mode if the shifts calendar has no event today; initial value 00:00 |
 | `input_number.alarm_offset` | Alarm lead | Hours before shift start |
 | `input_datetime.alarm_setup_time` | Alarm check time | Daily time for the next-day calendar check |
 | `input_number.sleep_duration` | Sleep duration | Sleep duration, hours |
@@ -80,7 +82,8 @@ GUI helper names use concise English labels. Temperature helpers use the room na
 | `input_number.echo_day_volume` | Echo day volume | Daytime volume on a 0–10 scale |
 | `input_number.echo_night_volume` | Echo night volume | Nighttime volume on a 0–10 scale |
 | `input_datetime.echo_quiet_time` | Echo quiet time | Start of quiet hours |
-| `input_datetime.echo_quiet_end_time` | Echo quiet end | End of quiet hours; default 07:00 |
+| `input_datetime.echo_quiet_end` | Echo quiet end | End of quiet hours; default 07:00 |
+| `input_boolean.alexa_alarm_quiet_override` | Alexa alarm quiet override | Allow detected Alexa alarms during quiet hours until the quiet period ends; shown on Home dashboard |
 | `input_datetime.echo_fallback_time` | Echo fallback time | Fallback time to restore volume |
 | `input_text.samsung_work_mode_id` | Samsung Work mode ID | Samsung routine identifier |
 | `input_text.samsung_sleep_mode_id` | Samsung Sleep mode ID | Samsung routine identifier |
