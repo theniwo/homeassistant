@@ -4328,6 +4328,8 @@
   - condition: state
     entity_id: person.niwo
     state: home
+  - condition: template
+    value_template: "{{ not is_state('input_select.work_schedule_mode', 'Krank') }}"
   actions:
   - action: calendar.get_events
     target:
